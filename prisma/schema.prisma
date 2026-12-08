@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum AuthProvider {
+  CREDENTIALS
+  GOOGLE
+  GITHUB
+}
+
+enum Role {
+  CREATOR
+  SUPER_ADMIN
+}
+
+model User {
+  id            String       @id @default(auto()) @map("_id") @db.ObjectId
+  email         String       @unique
+  name          String?
+  avatarUrl     String?
+  passwordHash  String?
+  provider      AuthProvider @default(CREDENTIALS)
+  providerId    String?
+  role          Role         @default(CREATOR)
+  isSuperAdmin  Boolean      @default(false)
+  emailVerified Boolean      @default(false)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  @@index([provider, providerId])
+  @@map("users")
+}
